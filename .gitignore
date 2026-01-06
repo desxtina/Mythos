@@ -11,7 +11,8 @@ __pycache__/
 
 # Django
 staticfiles/
-media/
+media/*
+!media/.gitkeep
 local_settings.py
 
 # IDE
