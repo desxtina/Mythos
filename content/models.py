@@ -22,6 +22,9 @@ class Mythology(TimeStampedModel):
 
     is_deleted = models.BooleanField(default=False)
 
+    class Meta:
+        verbose_name_plural = "mythologies"
+
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.name)
@@ -48,6 +51,7 @@ class Category(TimeStampedModel):
 
     class Meta:
         unique_together = [("mythology", "parent", "slug")]
+        verbose_name_plural = "categories"
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -56,7 +60,7 @@ class Category(TimeStampedModel):
 
     def __str__(self) -> str:
         if self.parent:
-            return f"{self.mythology} / {self.parent} / {self.name}"
+            return f"{self.parent} / {self.name}"
         return f"{self.mythology} / {self.name}"
 
 
@@ -102,7 +106,7 @@ class Article(TimeStampedModel):
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:
-        return self.title
+        return f"{self.category} / {self.title}"
 
 
 class ArticleEditLog(TimeStampedModel):
