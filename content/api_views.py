@@ -1,5 +1,6 @@
 from django.http import JsonResponse, Http404
 from django.views.decorators.http import require_GET
+from taggit.models import Tag
 
 from .models import Mythology, Category, Article
 
@@ -132,6 +133,13 @@ def category_browse(request, myth_slug: str, cat_path: str):
     return JsonResponse(payload)
 
 
+def _safe_list(value):
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return value
+    return [value]
+
 @require_GET
 def article_detail(request, myth_slug: str, article_slug: str):
     m = Mythology.objects.filter(slug=myth_slug).first()
@@ -144,10 +152,16 @@ def article_detail(request, myth_slug: str, article_slug: str):
 
     category = getattr(a, "category", None)
     payload = {
-        "slug": a.slug,
-        "title": getattr(a, "title", str(a)),
-        # If your body field name is different, change this:
+        "id": a.id,
+        "title": getattr(a, "title", ""),
+        "slug": getattr(a, "slug", article_slug),
+        "article_type": getattr(a, "article_type", "standard"),
+        "mythology": {
+            "name": getattr(a.mythology, "name", ""),
+            "slug": getattr(a.mythology, "slug", myth_slug),
+        },
         "body_markdown": getattr(a, "body_markdown", "") or "",
+        "infobox": getattr(a, "infobox", None) or {},
         "category_path": _category_path(category) if category else None,
     }
-    return JsonResponse(payload)
+    return JsonResponse(payload, json_dumps_params={"ensure_ascii": False})
