@@ -4,6 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.utils.text import slugify
 from taggit.managers import TaggableManager
+from ckeditor_uploader.fields import RichTextUploadingField
 
 
 class TimeStampedModel(models.Model):
@@ -21,6 +22,9 @@ class Mythology(TimeStampedModel):
     description = models.TextField(blank=True)
 
     is_deleted = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name_plural = "mythologies"
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -48,6 +52,7 @@ class Category(TimeStampedModel):
 
     class Meta:
         unique_together = [("mythology", "parent", "slug")]
+        verbose_name_plural = "categories"
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -56,7 +61,7 @@ class Category(TimeStampedModel):
 
     def __str__(self) -> str:
         if self.parent:
-            return f"{self.mythology} / {self.parent} / {self.name}"
+            return f"{self.parent} / {self.name}"
         return f"{self.mythology} / {self.name}"
 
 
@@ -77,8 +82,7 @@ class Article(TimeStampedModel):
 
     article_type = models.CharField(max_length=30, choices=ARTICLE_TYPES, default="standard")
 
-    # Markdown body
-    body_md = models.TextField(default="", blank=True)
+    body_md = RichTextUploadingField(blank=True, null=True)
 
     # MVP infobox: JSON for flexible fields (later can become structured)
     infobox = models.JSONField(default=dict, blank=True)
@@ -102,7 +106,7 @@ class Article(TimeStampedModel):
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:
-        return self.title
+        return f"{self.category} / {self.title}"
 
 
 class ArticleEditLog(TimeStampedModel):

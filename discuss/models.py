@@ -17,13 +17,11 @@ class Thread(models.Model):
     mythology = models.ForeignKey("content.Mythology", on_delete=models.CASCADE, null=True, blank=True)
     article = models.ForeignKey("content.Article", on_delete=models.CASCADE, null=True, blank=True)
 
+    title = models.CharField(max_length=200, blank=True, default="")
+
     created_at = models.DateTimeField(auto_now_add=True)
 
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(fields=["mythology"], condition=models.Q(thread_type="mythology"), name="uniq_myth_thread"),
-            models.UniqueConstraint(fields=["article"], condition=models.Q(thread_type="article"), name="uniq_article_thread"),
-        ]
+    is_deleted = models.BooleanField(default=False)
 
     def __str__(self) -> str:
         if self.thread_type == "mythology":
@@ -37,6 +35,7 @@ class Post(models.Model):
     Newest-first sorting can be done in queries.
     """
     thread = models.ForeignKey(Thread, on_delete=models.CASCADE, related_name="posts")
+    main = models.BooleanField(default=False)
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
 
     parent = models.ForeignKey("self", on_delete=models.CASCADE, null=True, blank=True, related_name="replies")

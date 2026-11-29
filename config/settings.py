@@ -12,12 +12,10 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
+
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-ilv&&+&p_)s*6f4^0w3o59j*^x-a3huqs@zo*m4q218k09-_4$'
@@ -37,6 +35,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'colorfield',
+    "rest_framework",
+    "corsheaders",
 
     # Third-party
     "taggit",
@@ -45,6 +46,10 @@ INSTALLED_APPS = [
     "accounts",
     "content",
     "discuss",
+    "search",
+
+    'ckeditor',
+    'ckeditor_uploader',
 ]
 
 MIDDLEWARE = [
@@ -55,7 +60,113 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "corsheaders.middleware.CorsMiddleware",
+    'config.middleware.NoCacheMiddleware',
 ]
+
+
+CKEDITOR_UPLOAD_PATH = "content/ckeditor/"
+CKEDITOR_IMAGE_BACKEND = "pillow"  # Use Pillow for image processing
+CKEDITOR_THUMBNAIL_SIZE = (300, 300)  # Thumbnail size
+CKEDITOR_IMAGE_QUALITY = 90  # Image quality
+CKEDITOR_BROWSE_SHOW_DIRS = True  # Show directory structure
+CKEDITOR_ALLOW_NONIMAGE_FILES = False  # Only allow image files
+
+CKEDITOR_CONFIGS = {
+    'default': {
+        'toolbar': 'Custom',
+        'toolbar_Custom': [
+            ['Bold', 'Italic', 'Underline', 'Strike', 'Subscript', 'Superscript'],
+            ['NumberedList', 'BulletedList', 'Outdent', 'Indent', 'Blockquote'],
+            ['JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock'],
+            ['Link', 'Unlink', 'Anchor'],
+            ['Image', 'Table', 'HorizontalRule', 'SpecialChar'],
+            ['Format', 'Font', 'FontSize'],
+            ['TextColor', 'BGColor'],
+            ['Maximize', 'ShowBlocks', 'Source'],
+            ['RemoveFormat', 'Undo', 'Redo']
+        ],
+        'height': 400,
+        'width': '100%',
+        'extraPlugins': ','.join([
+            'uploadimage',  # The upload image plugin
+            'div',
+            'autolink',
+            'autoembed',
+            'embedsemantic',
+            'autogrow',
+            'widget',
+            'lineutils',
+            'clipboard',
+            'dialog',
+            'dialogui',
+            'elementspath'
+        ]),
+        'removePlugins': 'elementspath',  # Hide the elements path
+        'allowedContent': True,  # Allow all HTML tags
+        'extraAllowedContent': '*(*);*{*}',  # Allow all classes and styles
+        'filebrowserBrowseUrl': '/ckeditor/browse/',
+        'filebrowserUploadUrl': '/ckeditor/upload/',
+        'filebrowserImageBrowseUrl': '/ckeditor/browse/?type=Images',
+        'filebrowserImageUploadUrl': '/ckeditor/upload/?type=Images',
+    },
+    'compact': {
+        'toolbar': [
+            ['Bold', 'Italic', 'Underline'],
+            ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent', '-', 'JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock'],
+            ['Link', 'Unlink'],
+            ['RemoveFormat', 'Source']
+        ],
+        'height': 200,
+        'width': '100%',
+    }
+}
+
+# Security settings for CKEditor
+CKEDITOR_RESTRICT_BY_USER = True  # Restrict files to uploader
+CKEDITOR_RESTRICT_BY_DATE = True  # Organize uploads by date
+
+# File upload restrictions
+CKEDITOR_ALLOWED_FILE_TYPES = [
+    'jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp',  # Images
+    'pdf', 'doc', 'docx', 'txt', 'zip', 'rar',  # Documents
+]
+
+CKEDITOR_UPLOAD_FILE_MAX_SIZE = 5 * 1024 * 1024  # 5MB max file size
+
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+CORS_ALLOW_CREDENTIALS = True
+
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = False
+
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False
+
+CSRF_USE_SESSIONS = False
+
+SESSION_COOKIE_DOMAIN = None
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",  # Add this
+        "rest_framework.authentication.BasicAuthentication",    # Optional
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+}
 
 ROOT_URLCONF = 'config.urls'
 
