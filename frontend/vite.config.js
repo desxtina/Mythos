@@ -10,5 +10,8 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
+    headers: {
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
+    },
   },
 });

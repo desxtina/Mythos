@@ -31,8 +31,6 @@ def _get_category_by_path(mythology: Mythology, cat_path: str) -> Category:
     current = None
     for slug in slugs:
         qs = Category.objects.filter(mythology=mythology, slug=slug)
-        # If your model uses a different relation name than "parent",
-        # change the next line accordingly.
         if parent is None:
             qs = qs.filter(parent__isnull=True)
         else:
@@ -67,7 +65,6 @@ def mythology_detail(request, myth_slug: str):
     if not m:
         raise Http404("Mythology not found")
 
-    # Top-level categories: parent is null (common pattern)
     top_qs = Category.objects.filter(mythology=m, parent__isnull=True).order_by("name")
 
     top_categories = []
@@ -111,7 +108,6 @@ def category_browse(request, myth_slug: str, cat_path: str):
             }
         )
 
-    # articles in this category
     articles_qs = Article.objects.filter(mythology=m, category=cat).order_by("title")
     articles = []
     for a in articles_qs:
@@ -160,8 +156,9 @@ def article_detail(request, myth_slug: str, article_slug: str):
             "name": getattr(a.mythology, "name", ""),
             "slug": getattr(a.mythology, "slug", myth_slug),
         },
-        "body_markdown": getattr(a, "body_markdown", "") or "",
+        "body_markdown": getattr(a, "body_md", "") or "",
         "infobox": getattr(a, "infobox", None) or {},
+        "sources": getattr(a, "sources", None) or [],
         "category_path": _category_path(category) if category else None,
     }
     return JsonResponse(payload, json_dumps_params={"ensure_ascii": False})

@@ -4,6 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.utils.text import slugify
 from taggit.managers import TaggableManager
+from ckeditor_uploader.fields import RichTextUploadingField
 
 
 class TimeStampedModel(models.Model):
@@ -81,8 +82,7 @@ class Article(TimeStampedModel):
 
     article_type = models.CharField(max_length=30, choices=ARTICLE_TYPES, default="standard")
 
-    # Markdown body
-    body_md = models.TextField(default="", blank=True)
+    body_md = RichTextUploadingField(blank=True, null=True)
 
     # MVP infobox: JSON for flexible fields (later can become structured)
     infobox = models.JSONField(default=dict, blank=True)
