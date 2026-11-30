@@ -1,5 +1,5 @@
 # MYTHOS
-this is my project for the web design class i took the fall of 2025. i love mythologies, and a wiki dedicated to them was something i found to be missing from the internet. the current version is not my favorite, but it still excites me, and hopefully does the same for you.
+this is my project for the web programming class i took the fall of 2025. i love mythologies, and a wiki dedicated to them was something i found to be missing from the internet. the current version is not my favorite, but it still excites me, and hopefully does the same for you.
 
 ## Technical Details
 
